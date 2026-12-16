@@ -22,6 +22,7 @@
 from math import ceil
 from itertools import chain, groupby
 from operator import itemgetter
+import numpy as np
 
 from . import data
 
@@ -887,7 +888,273 @@ def evaporation2(compound):
     # Acid next to PAN             group 2004
     result['20'] = m[2001] + m[2002] + m[2003] + m[2004]
     return result
-	
+
+###evaporation2 is the same as evaporation accept the vinyl alcohol/enol term 
+###has been removed to better match the true evaporation method and not the MCM.
+### Edits done by Petroc Shelley December 2018
+### Updated 2026 by Freya Stanley and Simon O'Meara, University of Manchester
+### simon.omeara@manchester.ac.uk, details below
+
+def evaporation3(compound):
+    from rdkit import Chem
+    m = matches(data.EVAPORATION3_SMARTS, compound)
+    result = {}
+    result['1'] = 1
+    # Number of carbons (2) and "in-chain" oxygen atoms in the compound. 
+    
+    # In-chain
+    # oxygens belong to groups such as ethers, esters, and peroxides.
+    #
+    # Ethers and esters    group 201
+    # Peroxides            group 202
+
+    # Updated 2026 by Freya Stanley and Simon O'Meara, University of Manchester,
+    # Originally group 201 (ethers) and group 202 (esters) were
+    # separate, however, both looked for a single oxygen
+    # connected to two carbons, so they combined into one group
+    # (201) and peroxides were moved to group 202, additionally
+    # group 203 captures in-chain oxygen atoms when an oxygen
+    # has been represented in a chain of three or more oxygens
+    # What changed compared to evaporation2?
+    # -For counting the number of carbon and in-chain oxygen atoms, 
+    # the oxygen in ether groups was only being counted when it 
+    # connected to a carbon and a chain of at least two carbons, 
+    # whereas now it need only connect to one carbon on either side.
+    result['2'] = m[2] + m[201] + (2*m[202]) + m[203]
+
+    # Topological index "t" = number of branching C's-number of rings
+    
+    # Updated 2026 by Freya Stanley and Simon O'Meara, University of Manchester,
+    # note that len(Chem.GetSSSR(compound)) gives the number of aromatic and
+    # non-aromatic rings. Note that the orginal manuscript (Compernolle et al. 2011)
+    # doi.org/10.5194/acp-11-9431-2011
+    # in the text around Eq. 26 suggests that only C-C bonds should be
+    # considered when considering branching, however the RBISA website
+    # code shows that C-O bonds where the O is not hydroxyl group are
+    # also to be counted.
+
+    # What changed compared to evaporation2?
+    # -For the topology (t) group, miscounting of fused rings was returning erroneous 
+    # ring number. Some carbons with a t value of two (single bonds to two carbon or 
+    # non-hydroxyl oxygens) were being miscounted as one.
+
+    # CX4 with 4 C-C/O bonds (C-O bonds not OH)   group 301
+    # CX4 with 3 C-C/O bonds (none of the bonds to C are to from OH)   group 302
+    # CX4 with 3 C-C/O bonds (none of the 3 C-C/O bonds are OH but the remaining C bond is to OH)   group 302
+    result['3'] = (2*m[301] + m[302] + m[303]) - len(Chem.GetSSSR(compound))
+   
+    # Nitrate groups.
+    # Updated 2026 by Freya Stanley and Simon O'Meara, University of Manchester,
+    # The restriction on the leading #6 in group 4 was removed to allow any carbon to be attached
+    # to the nitrate group. Charges were added to the nitrates in group 4 as RDKit cannot identify
+    # nitrates without charges.
+    # What changed compared to evaporation2?
+    # For the nitrate group (−ON(=O)=O), groups were being missed as the charges per 
+    # atom were not specified.
+    result['4'] = m[4]
+    # Number of aldehyde and ketone groups.  For use with Gerard's compounds
+    # and other MCM derived datasets:- 1288 (Formaldehyde) is mis-assigned
+    
+    # What changed compared to evaporation2?
+    # For the carbonyl group, where the group contained a saturated 
+    # carbon, i.e. O=C=C, was being omitted.
+
+    # Ketones in a chain     group 501
+    # Ketones in a ring      group 502
+    # Aldehydes              group 503, 504
+    # Formaldehyde           group 7001
+    result['5'] = m[501] + m[502] + m[503] + m[504] + m[7001]
+    # Number of ester groups
+    #
+    # Esters in a chain     group 601
+    # Esters in a ring      group 602
+    # Updated by Freya Stanley and Simon O'Meara, University of Manchester 2026: 
+    # Changed both group 601 and 602 from having [#6][CX3;R0] or [#6][CX3;R] at the start to having
+    # [CX3H1,CX3;R0] and [CX3H1,CX3;R]. Incorrect groups had their ester group at the start of the compound 
+    # so that the carbon was attached to a hydrogen eg O=COC. The changes allow for hydrogen to be attached.
+    # Additionally ester sub-groups that are part of an acid dihydride group or a dialkyl peroxide group
+    # are now counted but were previously omitted.
+    # What changed compared to evaporation2?
+    # For the ester group, ester at the end of a chain were being omitted, as were esters 
+    # that are part of an acid anhydride group, as were esters that are part of a dialkyl 
+    # peroxide group. Since neither the acid anhydride or dialkyl peroxide group are otherwise 
+    # treated by EVAPORATION, their ester sub-groups are not counted.
+    result['6'] = m[601] + m[602]
+
+    # Number of PAN groups
+    # Updated by Freya Stanley and Simon O'Meara, University of Manchester 2026:
+    # Charges were added to the nitrate group, as RDKit cannot identify nitrates without charges.
+    # What changed compared to evaporation2?
+    # For the polyacrylonitrile group, charges were stated for the nitrate 
+    # sub-group to allow identification.
+    result['7'] = m[7]
+    # Alcohols
+    #
+    # Primary alcohols    group 801
+    # Secondary alcohols  group 802
+    # Tertiary alcohols   group 803
+	# Vinyl alcohols treated as primary alcohols(alcohols that would be 
+	# primary if C=C bond wasn't present) group 804 
+	# Vinyl alcohols treated as secondary alcohols (alcohols that would
+	# be secondary if C=C wasn't present) group 805
+    # Updated by Freya Stanley and Simon O'Meara, University of Manchester 2026:
+    # there was a limitation that the carbon atom of the hydroxyl group, when 
+    # double bonded to a carbon atom on one side needed to bond to a carbon 
+    # with four connections on the other side (group 805), but this four 
+    # connection condition was unnecessary and has been removed. Note that
+    # splitting the alcohols into different types is useful for a later
+    # second order group where the different types are necessary
+    # What changed compared to evaporation2?
+    # For the hydroxyl group, there was a limitation that the carbon atom of 
+    # the hydroxyl group, when double bonded to a carbon atom on one side 
+    # needed to bond to a carbon with four connections on the other side, but 
+    # this four connection condition was unnecessary and has been removed. 
+    result['8'] = m[801] + m[802] + m[803] + m[804] + m[805]
+    # Carboxylic acid group
+    # What changed compared to evaporation2?
+    # For the carboxylic acid group, previously the group needed 
+    # to bond to a carbon atom, but this excluded counting for component 
+    # like formic acid, therefore this requirement was removed.
+    result['9'] = m[9]
+    # Hydroperoxide groups
+    result['10'] = m[10]
+    # Peroxycarboxylic acid groups
+    result['11'] = m[11]
+    # Correction for groups within (or attached to) a ring
+    #
+    # Ketone in a ring                              group 502
+    # Esters in a ring                              group 602
+    # Ethers in a ring                              group 1201
+    # Peroxide in a ring                            group 1202
+    # Alcohol attached to a carbon in a ring, but not if the carbon is also attached to a hydroperoxide        group 1203
+    # Nitrate attached to a carbon in a ring        group 1204
+    # Hydroperoxide attached to a carbon in a ring  group 1205
+    # Updated by Freya Stanley and Simon O'Meara, University of Manchester 2026:
+    # Added charges to the nitrate in group 1204 as RDKit matches 
+    # nitrates in their charge form so fails to match those that aren't
+    # Also, the carbon was being double counted if it connected to both 
+    # a hydroxyl and a hydroperoxide group or another hydroxyl group; 
+    # the hydroxyl was being omitted if it did not 
+    # have four connections
+    # What changed compared to evaporation2?
+    # For X on a ring, the carbon was being double counted if it connected 
+    # to both a hydroxyl and a hydroperoxide group or another hydroxyl group; 
+    # the hydroxyl was being omitted if it did not have four connections
+    result['12'] = (
+            m[502] + m[602] + m[1201] + m[1202] +
+            m[1203] - m[12031] + m[1204] + m[1205])
+    
+    # Ring corrections also need to be split between Lin, Carbonyl-Like, and
+    # Hydrogen Bonding types of functional group
+    result['12lin'] = m[1201] + m[1204]+ m[1202]
+    result['12CL'] = m[602] + m[502]
+    result['12HB'] = m[1203]- m[12031] + m[1205]
+    # Aldehyde or ketone conjugated to C=C
+    result['13'] = m[13]
+    # Correction for the type of alcohol. Primary and primary like vinyl alcohols don't have
+    # a correction. Just need to identify secondary (group 802), tertiary
+    # (group 803) and secondary like vinyl (group 805)
+    result['14'] = m[802] + (2 * m[803]) + m[805]
+    # 1 if alkenoic alcohol (both a carbon-carbon double bond and hydroxyl
+    # group present), otherwise 0
+    # Updated by Freya Stanley and Simon O'Meara, University of Manchester 2026:
+    # the carbon of the hydroxyl group previously had to neighbour a carbon with a 
+    # carbon-carbon double bond, but now relative positioning is not considered, 
+    # rather as long as the carbon-carbon double bond and a hydroxyl group are 
+    # present, this descriptor is registered
+    # What changed compared to evaporation2?
+    # For alkenoic alcohols, the carbon of the hydroxyl group had to neighbour a 
+    # carbon with a carbon-carbon double bond, but now relative positioning is 
+    # not considered, rather as long as the carbon-carbon double bond and a 
+    # hydroxyl group are present, this descriptor is registered 
+    if (result['8']>0 and m[15]>0):
+        result['15'] = 1
+    else:
+        result['15'] = 0
+    # Ketone/aldehyde next to (i.e. O=C-C=O) a carbonyl-like group
+    #
+    # Ketone next to a carbonyl-like C=O       group 1601
+    # Aldehyde next to a carbonyl-like C=O     group 1602
+    # Aldehyde next to aldehyde                group 1603
+    # Updated by Freya Stanley and Simon O'Meara, University of Manchester 2026:
+    # definition of carbonyl-like was loosend to just mean
+    # not carboxylic acid, e.g. carbonyl peroxide groups (C(=O)OO) are allowed
+    # to be adjacent to the ketone or aldehyde
+    # What changed compared to evaporation2?
+    # For C=O of CL type at alpha-position per carbonyl group, the definition 
+    # of carbonyl-like was loosened so that carbonyl peroxide groups could be 
+    # included along with esters and peroxy acycl nitrates
+    result['16'] = m[1601] + m[1602] + m[1603]
+    # Ketone/aldehyde beta to (i.e. O=C-CX4-C=O) a carbonyl-like group
+    #
+    # Ketone next to a carbonyl-like C=O       group 1601
+    # Aldehyde next to a carbonyl-like C=O     group 1602
+    # Aldehyde next to aldehyde                group 1603
+    # Updated by Freya Stanley and Simon O'Meara, University of Manchester 2026:
+    # carbons between the carbonyl groups were allowed to have functional 
+    # groups but this is now disallowed, also the definition of 
+    # carbonyl-like was loosened so that carbonyl peroxide groups could 
+    # be included along with esters and peroxy acycl nitrates
+    # What changed compared to evaporation2?
+    # For C=O of CL type at beta-position per carbonyl group, carbons between 
+    # the carbonyl groups were allowed to have functional groups but this is 
+    # now disallowed, also the definition of carbonyl-like was loosened so 
+    # that carbonyl peroxide groups could be included along with esters and 
+    # peroxy acycl nitrates
+    result['17'] = m[1701] + m[1702] + m[1703]
+    
+    # Identify features in which an aldehyde or ketone group is next to a C
+    # atom bearing a non-CL group (e.g. alcohol, nitrate, hydroperoxide)
+    #
+    # Ketone with one non-CL group on one side  group 1801
+    # Ketone with one non-CL group on either side   group 1802
+    # Aldehyde with one non-CL group on one side   group 1803
+    # Ketone with two non-CL groups on one side   group 1804
+    # Ketone with three non-CL groups on one side   group 1805
+    # Aldehyde with two non-CL groups on one side   group 1805
+    # Aldehyde with three non-CL groups on one side   group 1806
+    # Updated by Freya Stanley and Simon O'Meara, University of Manchester 2026:
+    # different carbonyl groups that shared such a neighbour were only being 
+    # counted as one, whereas two is correct, e.g. two (should be three) was 
+    # counted for O=CCC(=O)C(O)=CC(=O)C(OO)C=O
+    # What changed compared to evaporation2?
+    # For functional groups (not CL type nor acid) at α-position present per 
+    # carbonyl group, different carbonyl groups that shared such a neighbour 
+    # were only being counted as one, whereas two is correct, e.g. two 
+    # (should be three) was counted for O=CCC(=O)C(O)=CC(=O)C(OO)C=O
+    result['18'] = m[1801] + m[1802]  + m[1803] + m[1804] + m[1805] + m[1806] + m[1807]
+    # Identify all features in which an alcohol is next to a functional
+    # group (or a C atom bearing a functional group)
+    #
+    # Updated by Freya Stanley and Simon O'Meara, University of Manchester 2026:
+    # was not counting functional groups on carbons that branched away from the 
+    # alcohol, e.g. was counting three rather than four for 
+    # OC(C=O)C(=O)(OOC(C=O)C(O)C=O)
+    # What changed compared to evaporation2?
+    # For functional groups at α-position present per hydroxyl group, was not 
+    # counting functional groups on carbons that branched away from the alcohol, 
+    # e.g. was counting three rather than four for OC(C=O)C(=O)(OOC(C=O)C(O)C=O)
+    # Alcohol next to carbon with one functional group       group 1901
+    # Alcohol next to carbon with two functional groups      group 1902
+    # Alcohol next to carbon with three functional groups    group 1903
+    result['19'] = (m[1901] + m[1902] + m[1903])
+
+    # Identify all features in which an acid group is next to a C atom bearing
+    # a CL group (aldehyde, ketone, ester, and PAN)
+    #
+    # Acid next to an aldehyde     group 2001
+    # Acid next to a ketone        group 2002
+    # Acid next to an ester        group 2003
+    # Acid next to PAN             group 2004
+    # Updated by Freya Stanley and Simon O'Meara, University of Manchester 2026:
+    # The b coefficient in evaporation2.data was set to 1817.60 but this
+    # has been corrected to 1817.69 in evaporation3.data
+    # What changed compared to evaporation2?
+    # For number of C=O (CL type) at α-position per acid group, the coefficient 
+    # for the b parameter was set to 1817.60, but this has been corrected to 1817.69
+    result['20'] = m[2001] + m[2002] + m[2003] + m[2004]
+    return result
+    
 ### SIMPOL added by Petroc Shelley January 2019
 ### Email address: petroc.shelley@manchester.ac.uk
 	
@@ -1001,7 +1268,404 @@ def simpol(compound):
         result['11'] = 0
     #pdb.set_trace()
     return result
-	
+
+### SIMPOL added by Petroc Shelley January 2019
+### simpol2 provided by Simon O'Meara and Freya
+### Stanley, University of Manchester, 2026
+### simon.omeara@manchester.ac.uk, details below
+
+def simpol2(compound):
+    from rdkit import Chem
+    m = matches(data.SIMPOL2_SMARTS, compound)
+    result = {}
+    #Zeroth group (constant term used in all calculations)
+    result['0'] = 1
+    #total number of carbons present
+    result['1'] = m[1]
+    # Updated by Simon O'Meara July 2026 because it was omitting
+    # the carbon contained in the amide (whereas the example
+    # (n-propyl-butyramide)
+    # given in Pankow and Asher 2008 includes it 
+    # (https://doi.org/10.5194/acp-8-2773-2008)), and because
+    # it was not excluding carbons on the non-acid-side of the
+    # amide bond.
+    # Note that SMARTS for groups 22, 23 and 24 were also updated
+    # with the corresponding comments beside those groups below
+
+    # What changed compared to simpol?
+    # For counting the number of carbons on the acid-side of an 
+    # amide, the carbon contained in the amide group was being 
+    # omitted (whereas the example for n-propyl-butyramide in 
+    # Pankow and Asher 2008 counts the amide carbon), and the 
+    # carbons on the non-acid-side of the amide bond were being 
+    # counted, e.g. CC(C)C(=O)N(C)CC
+    result['2'] = 0 # prepare to hold any non-zero result for group 2
+    if (m[22] > 0 or m[23] > 0 or m[24] > 0): # if an primary, secondary or tertiary amide group is found
+
+        # get number of carbon atoms on the acid-side
+        # of the amide, adding one to include the
+        # carbon in the carbonyl group of the amide
+        result['2'] = 1
+
+        # now look for any further carbons on the acid side (C=O) of the amide
+        for group, smarts in data.SIMPOL2_SMARTS.items():
+            
+            if (group == 1):
+                # get location of all carbon atoms
+                c_atom_loc = smarts.findall(compound)
+
+            if (group == 2):
+                
+                # get location of any carbon attached to the carbon of the amide group
+                try: # see if group 2 can be identified
+                    amide_index = smarts.findall(compound)[0]
+
+
+                    # if acid side proceeds amide in SMARTS
+                    if (amide_index[0]<amide_index[3]):
+                        # get number of carbons on acid (C=O) side of amide
+                        result['2'] += sum(np.asarray(c_atom_loc)>=amide_index[3])[0]
+
+                        # note that in the proceeding case, any carbons in branches coming off the
+                        # carbon that attaches to the acid side of the amide will be included
+                        # in the above calculation because branches are written to the right
+                        # of the anchor atom
+
+                    if (amide_index[0]>amide_index[3]):
+                        # if acid side preceeds amide in SMARTS
+                        # get number of carbons on acid (C=O) side of amide
+                        result['2'] += sum(np.asarray(c_atom_loc)<=amide_index[3])[0] 
+
+                        # include any carbons branching off from the carbon that
+                        # the acid side of the amide attaches to
+                        result['2'] += sum((np.asarray(c_atom_loc)>amide_index[3])*(np.asarray(c_atom_loc)<amide_index[0]))[0]
+                    break
+                except:
+                    break
+          
+    #Aromatic ring present
+    #for one ring contribution is one. A ring containing 3 atoms will give answer of 3 therefore
+    #must be divided by 3 to give the correct contribution
+    #m[301] for 3 membered rings
+    #m[302] for 4 membered rings
+    #up to m[306] for 8 membered rings
+    # Updated by Simon O'Meara , University of Manchester, July 2026
+    # to allow for 9 or 10 membered rings and correctly count fused rings
+    # What changed compared to simpol?
+    # For counting the number of aromatic rings, 9- and 10- membered rings 
+    # were omitted and some fused rings were omitted, 
+    # e.g. c1ccc2c(c1)cc3ccc4cccc5c4c3c2cc5
+    result['3'] = (len([x for x in compound.GetRingInfo().AtomRings() if all(compound.GetAtomWithIdx(i).GetIsAromatic() for i in x)]))
+    #Aliphatic ring present
+    #same theory as result['3']
+    # Updated by Simon O'Meara, University of Manchester, July 2026
+    # to allow for 9 or 10 membered rings, e.g. beta-caryophyllene
+    # and correctly count fused rings
+    # What changed compared to simpol?
+    # For counting the number of non-aromatic rings, 9- and 10- 
+    # membered rings were omitted, e.g. C/C1=C/CCC(=C)C2CC(C)(C)C2CC\\1 
+    # and some fused rings were omitted, 
+    # e.g. C1(O)C=CC2OOC1C2O[O]OC3CC4CC(C3(C)O)C4(C)C
+    result['4'] =  len(Chem.GetSSSR(compound))-result['3']
+    #total number of non aromatic C=C bonds present
+    # What changed compared to simpol?
+    # For counting the non-aromatic C=C bonds only double bonded 
+    # carbons when both carbons had three connections were counted, 
+    # but now double bonded carbons are unlimited by their number of 
+    # connections, e.g. O=C=CC(OO)C(=O)C(O)C(=O)O
+    result['5'] = m[5]
+    #total number of C=C-C=O present in a non-aromatic ring
+    result['6'] = m[6]
+    
+    #total number of hydroxyl groups not attached to aromatic carbon. Also described as alkyl hydroxyl
+    #which is OH attached to a CX4 which is the current SMART used. may be incorrect use of term alkyl
+    #when non-aromatic is meant.
+    # Updated by Simon O'Meara, University of Manchester, July 2026, following the justification of 
+    # Bezaatpour et al. 2026 https://doi.org/10.5194/gmd-18-9189-2025, 
+    # aliphatic non-carbons (as well as carbons) were allowed to connect to
+    # the hydroxyl group. Also, Simon O'Meara did loosen the previous definition of this 
+    # group so that the
+    # atom connected to the hydroxyl group did not need to bond to 4 closed-shell atoms, but nor 
+    # could it be a carbon double bonded to an
+    # oxygen to make a carboxylic acid. This change allows, for example, the hydroxyl group closest to
+    # the oxygen radical in O=N(=O)C12OOC(C2O)C(O)([O])C(=C1)O to be counted. This second change aligns with the
+    # principle of allowing as many cases of the group to be counted as possible without violating limits on the
+    # group as defined by the original publication.
+    # What changed compared to simpol?
+    # For counting the number of hydroxyl groups attached to non-aromatic carbon, only those 
+    # attached to carbons that were connected to a total of four atoms were counted, whereas now 
+    # the non-aromatic carbon may be connected to any number of atoms except by double bond to 
+    # an oxygen, as this would make a carboxylic acid, e.g. CC(=O)C(=O)C(O)=CC(=O)C(O)C(=O)OO. 
+    # Following the justification in Bezaatpour et al. 2025, we do allow counting of a hydroxyl 
+    # functional group to aliphatic non-carbons, such as in dimethylhydroxylamine.
+    result['7'] = m[7]
+    # 7    [OX2;H1;!$([OX2][#8])][A;!$([C]=[O])]
+    #total number of aldehyde groups present
+    # Updated by Simon O'Meara, University of Manchester, July 2026
+    # to allow the carbonyl group of the aldehyde to bond to two hydrogens
+    # as well as a hydrogen and a carbon, such that formaldehyde would be registered as
+    # an aldehyde. Also updated to preclude zwitterionic peroxy groups being
+    # misclassified as aldehyde groups.
+    # What changed compared to simpol?
+    # For counting the number of aldehyde groups, the aldehyde group had to connect to 
+    # a carbon atom, but this precluded counting the aldehyde group of formaldehyde 
+    # (connected to no carbons). Also, zwitterionic peroxy groups were being mistakenly 
+    # counted as aldehyde groups, e.g. [O-][O+]=Cc1ccccc1
+    result['8'] = (m[801]+m[802])
+    #total number of ketone groups present
+    # What changed compared to simpol?
+    # For counting the number of ketone groups, zwitterionic peroxy groups were 
+    # being mistakenly counted as ketone groups, e.g. [O-][O+]=C(COO)C
+    result['9'] = m[9]
+    #total number of carboxylic acid groups present
+    # Updated by Simon O'Meara, University of Manchester, July 2026
+    # to allow the carbon atomc of the carboxylic acid group be
+    # unlimited in what it attaches to, e.g. could be hydrogen
+    # for formic acid
+    # What changed compared to simpol?
+    # For counting the number of carboxylic acid groups, the carboxylic 
+    # acid group had to connect to a carbon atom, but this precluded 
+    # counting the carboxylic acid group of formic acid 
+    # (connected to no carbons), i.e. OC=O
+    result['10'] = (m[10])
+    #total number of ester groups present UNLESS there is a nitro group bonded to the acid side carbon
+    #chain of the ester. In that case result['30'] would be used.
+    # Updated by Simon O'Meara, University of Manchester, July 2026: 
+    # note that Table 3b of Pankow and Asher (2008)
+    # (https://doi.org/10.5194/acp-8-2773-2008) classifies n-butyl benzoate as an ester,
+    # though the carbon atom of the ester group that has a double bond with oxygen connects to
+    # an aromatic carbon, therefore SMARTS were changed to allow both/one or the other/no 
+    # carbon atoms of the ester group to bond to aromatic carbons, in addition Table 3b of
+    # Pankow and Asher (2008) classify phenyl acetate (a.k.a. acetic-acid,-phenyl-ester) as
+    # an ester, though the carbon atom bonding to the single bond oxygen is aromatic,
+    # therefore SMARTS were changed to allow this carbon to be aliphatic and aromatic
+    # Also updated to allow the ester group to bond
+    # to both a carbon as well as a hydrogen, so that methyl ester would have an ester
+    # group counted.
+    # Also updated the following procedure to check whether a nitro group occurs on the same
+    # molecule as the ester, and if it occurs on the acid-side (C=O) of the ester group, to
+    # count this as a nitroester group rather than an ester group
+    # begin by assuming ester groups are non-nitroesters, which is corrected below if
+    # they are found to be nitroesters. Also removed the requirement for the carbon attached 
+    # to the single bonded carbon but not double bonded carbon to be unable to have a double
+    # bond to an oxygen.
+    # What changed compared to simpol?
+    # For counting the number of ester groups unless there is a nitro group bonded to the 
+    # acid side carbon chain of the ester, ester groups connected to aromatic carbons where 
+    # being omitted from counting, e.g. COC(=O)c1ccccc1 as was the case of the ester group 
+    # connecting to a hydrogen (methyl ester). Additionally, ester groups were being 
+    # mistakenly counted when there was a nitro group bonded to the acid side carbon chain 
+    # of the ester. Additionally, no ester groups were being counted in the case of 
+    # CC(=O)OC(=O)C, whereas this now counts one ester group
+    result['11'] = (m[1101]+m[1102])
+
+    # if an ester group is noticed and a nitro group is noticed
+    if (((m[1101]+m[1102]) > 0) and ((m[1601] + m[1602]) > 0)):
+
+        nitro_acid_index = -1 # placeholder
+
+        # now look whether nitro is on the acid side (C=O) of the ester
+        for group, smarts in data.SIMPOL2_SMARTS.items():
+       
+            if (group == 1):
+                # get location of all carbon atoms
+                c_atom_loc = smarts.findall(compound)
+
+            if (group == 1101):
+                
+                try:
+                    # get location of the oxygen in the C-O-C part of the ester
+                    esternonacid_index = smarts.findall(compound)[0][3]
+                    # get location of the carbon in the C=O part of the ester
+                    esteracid_index = smarts.findall(compound)[0][0]
+                    
+                    for bond in compound.GetBonds():
+
+                        # get the atom indices representing the beginning and ending of this bond
+                        u = bond.GetBeginAtomIdx()
+                        v = bond.GetEndAtomIdx()
+
+                        # list if double bond connecting carbon and oxygen in ester is found
+                        if (esternonacid_index == u and esteracid_index == v):
+                            bonds_to_break = [u, v]
+                            break # stop looping though bonds
+                        if (esternonacid_index == v and esteracid_index == u):
+                            bonds_to_break = [u, v]
+                            break # stop looping though bonds
+
+                    # cleave the identified bond at this point
+                    fragmented_mol = Chem.FragmentOnBonds(compound, bonds_to_break)
+
+                    # get the fragmented molecule as individual pieces
+                    frags = Chem.GetMolFrags(fragmented_mol, asMols=True)
+
+                    # keep just the fragment on acid side of the ester
+                    if (esteracid_index > esternonacid_index):
+                        frag = frags[1]
+                    else:
+                        frag = frags[0]
+                    
+                except:
+                    esternonacid_index = -1
+            
+            # if alternative representation of ester group used
+            if (group == 1102 and esternonacid_index == -1):
+                
+                # get location of the oxygen in the C-O-C part of the ester
+                esternonacid_index = smarts.findall(compound)[0][2]
+                # get location of the carbon in the C=O part of the ester
+                esteracid_index = smarts.findall(compound)[0][0]
+
+            if (group == 1601):
+                try:
+                    # check if nitro group is on acid side of ester
+                    nitro_acid_index = smarts.findall(frag)[0]
+                except:
+                    nitro_acid_index = -1
+
+            # if alternative representation of nitro group used
+            if (nitro_acid_index == -1 and group == 1602):
+                try:
+                    # check if nitro group is on acid side of ester
+                    nitro_acid_index = smarts.findall(frag)[0][1]
+                    
+                except:
+                    nitro_acid_index = -1
+                    
+        # if nitro group is on acid-side of ester, then count nitroester group
+        # if not, then count ester group
+        if (nitro_acid_index != -1):
+            result['11'] = 0
+    
+    #total number of ether groups where both carbons attached to the oxygen are not part of an aromatic
+    #ring system and the oxygen is not part of any ring system
+    result['12'] = m[12]
+    #total number of ether groups when the oxygen of the ether is a part of an aliphatic ring (alicyclic
+    #ether)
+    # Updated September 2026 to allow the carbons of the alicyclic ether group to connect to any
+    # number of atoms, not just 4
+    # What changed compared to simpol?
+    # For counting the number of ether (alicyclic) groups, only those ether groups containing carbons 
+    # connected to four atoms were being counted, whereas this restriction is now lifted, 
+    # e.g. C1OC=CCC1
+    result['13'] = m[13]
+    #total number of ether groups not covered by result['12'] or result['13']. At least one of the
+    #carbons attached to the ether oxygen should be part of an aromatic system.
+    # Updated by Simon O'Meara, University of Manchester, July 2026: but if the single bonded 
+    # oxygen attaches to an aliphatic
+    # carbon which in turn attaches to a double bonded oxygen, this is classified as a group 11
+    # ester, as exemplified by Table 3b of
+    # Pankow and Asher (2008) classifying phenyl acetate (a.k.a. acetic-acid,-phenyl-ester) as
+    # an ester, therefore SMARTS were updated to prevent this situation marking as a group 14
+    # What changed compared to simpol?
+    # For counting the number of aromatic ether groups, esters were being misidentified as 
+    # aromatic ether groups, specifically, for the case of c-O-C(=O)(R), an aromatic ether 
+    # group was being counted, whereas only an ester group is now counted, e.g. CC(=O)Oc1ccccc1
+    result['14'] = m[14]
+    #total number of nitrate groups present
+    result['15'] = m[15]
+    #total number of nitro groups present
+    #1601 is nitro represented as -N(=O)=O
+    #1602 is nitro represented as -[N+](=O)[O-]
+    result['16'] = m[1601] + m[1602]
+    #total number of aromatic hydroxyl groups present unless there is a nitro group bonded to the aromatic
+    #ring
+    #divided by 2 as each OH counted twice. Both ways around ring
+    result['17'] = m[17] / 2
+    # total number of primary amine groups where C bonded to N is not aromatic, 
+    # Updated by Simon O'Meara, University of Manchester, July 2026, so that
+    # N is allowed to connect to hydroxyl groups as well as hydrogen atoms,
+    # consistent with the classification of dimethyl-hydroxylamine (N,N-Dimethylhydroxylamine)
+    # as an amine in Table 1C of the Pankow and Asher 2008 paper 
+    # (https://doi.org/10.5194/acp-8-2773-2008)
+    # also updated 1801 so that the N does not need to bond to a carbon with 4 bonds, rather
+    # the number of bonds for the carbon is not constrained, but the carbon cannot double bond
+    # to an oxygen as this would be an amide group
+    # What changed compared to simpol?
+    # For counting the number of primary amines, any hydroxyl groups that replace one or both 
+    # of the hydrogens connecting to the nitrogen atom of the amine would mean the primary 
+    # amine group was not counted, e.g. CNO
+    result['18'] = (m[1801]+m[1802]+m[1803])
+    # total number of secondary amine groups where both C bonded to N are not aromatic
+    # Updated by Simon O'Meara, University of Manchester, July 2026, so that
+    # N is allowed to connect to hydroxyl groups as well as hydrogen atoms,
+    # consistent with the classification of dimethyl-hydroxylamine (N,N-Dimethylhydroxylamine)
+    # as an amine in Table 1C of the Pankow and Asher 2008 paper 
+    # (https://doi.org/10.5194/acp-8-2773-2008)
+    # What changed compared to simpol?
+    # For counting the number of secondary amines, any hydroxyl groups that replace the 
+    # hydrogen connecting to the nitrogen atom of the amine would mean the secondary 
+    # amine group was not counted, e.g. CN(C)O
+    result['19'] = (m[1901]+m[1902])
+    #total number of tertiary amine groups where all C bonded to N are not aromatic.
+    result['20'] = m[20]
+    #total number of amines where at least one C bonded to N is aromatic.
+    result['21'] = m[21]
+    #total number of primary amide groups present
+    # Updated by Simon O'Meara, University of Manchester, July 2026
+    # What changed from simpol?
+    # SMARTS for primary (group 22), secondary (group 23) and tertiary (group 24) amide groups were 
+    # updated so that the carbon atom of the amide does not need to connect to a carbon atom, i.e.,
+    # amide groups can terminate a chain. 
+    result['22'] = m[22]
+    #total number of secondary amide groups present
+    result['23'] = m[23]
+    #total number of tertiary amide groups present
+    result['24'] = m[24]
+    #Conditional term to prevent result[2] activiating for non-amide compounds
+    if result['22']+result['23']+result['24'] == 0:
+        result['2'] = 0
+    #total number of peroxyacyl nitrate (a.k.a. carbonylperoxyacid) groups present
+    #2501 has the nitrate part represented as ON(=O)=O
+    #2502 has the nitrate part represented as O[N+](=O)[O-]
+    # Updated September 2026 by Simon O'Meara at University of Manchester
+    # What changed from simpol?
+    # SMARTS changed so the carbonyl part could be represented by any aliphatic atom
+    result['25'] = m[2501] + m[2502]
+    #total number of peroxide groups present. Notes in the SIMPOL paper imply C-O-O-C is what is meant
+    #(so this is what the SMART searches for) as opposed to just O-O
+    result['26'] = m[26]
+    #total number of hydroperoxide groups present
+    result['27'] = m[27]
+    #total number of peroxy acid groups present
+    result['28'] = m[28]
+    # total number of aromatic hydroxyls when a nitro group
+    # is bonded to an aromatic ring
+    # Updated September 2026 by Simon O'Meara, University of
+    # Manchester, so that the number of aromatic hydroxyls
+    # were being counted rather than the number of nitro groups
+    # bonded to an aromatic carbon since group the latter
+    # is counted by group 16 and this new approach feels 
+    # more consistent with the wording in footnote p of Table
+    # 5 of doi.org/10.5194/acp-8-2773-2008
+    # What changed compared to simpol?
+    # For counting the number of nitrophenols, the number of aromatic 
+    # nitros was being counted, but these are included in Group 16, 
+    # therefore the correction means only aromatic hydroxyls are counted 
+    # for the nitrophenol group when an aromatic nitro is present, 
+    # e.g. CCCc1cc(cc(N(=O)=O)c1O)N(=O)=O
+    result['29'] = 0 # placeholder
+    if (m[2901] > 0 and (m[2902]+m[2903] > 0)):
+        result['29'] = m[2901]
+        result['17'] = 0
+    # total number of nitroester groups present
+    # Updated by Simon O'Meara, University of Manchester, July 2026: 
+    # see details above for group 11
+    # group 30 (nitroesters) results are based on indices obtained above when 
+    # dealing with group 11 (esters) 
+    # What changed compared to simpol?
+    # For counting the number of nitroesters, nitroesters were being mistakenly 
+    # classified as esters, e.g. 'CC(C(=O)OC)[N+](=O)[O-]
+    result['30'] = 0 # prepare to hold any non-zero result for group 30
+    # if an ester group is noticed and a nitro group is noticed
+    if (((m[1101]+m[1102]) > 0) and ((m[1601] + m[1602]) > 0)):
+        if (nitro_acid_index != -1):
+            # if nitro group is on acid-side of ester, then count nitroester group
+            result['30'] = m[1101]+m[1102]
+    else:
+        result['30'] = 0.
+        
+    return result
 
 def girolami(compound):
     m = matches(data.GIROLAMI_SMARTS, compound)

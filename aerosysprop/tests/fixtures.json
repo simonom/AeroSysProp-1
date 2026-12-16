@@ -14,7 +14,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -1.1104022013530641,
       "evaporation": -1.0717002701780682,
       "evaporation2": -1.0717002701780682,
-      "simpol": -1.0194315436942265
+      "evaporation3": -1.0717002701780682,
+      "simpol": -1.0194315436942265,
+      "simpol2": -1.0194315436942265
     },
     "liquid_density": {
       "girolami": 1.0569019999999998,
@@ -41,10 +43,12 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -4.309500135275293,
       "evaporation": -2.8839868121132284,
       "evaporation2": -2.8839868121132284,
-      "simpol": -4.200922011917875
+      "evaporation3": -3.780467208927125,
+      "simpol": -4.200922011917875,
+      "simpol2": -4.200922011917875
     },
     "liquid_density": {
-      "girolami": 1.0127433333333333,
+      "girolami": 0.9737916666666667,
       "schroeder_cp_nannoolal": 0.9359775135459499,
       "schroeder_cp_joback": 0.9467209607413434,
       "le_bas_cp_nannoolal": 0.9290758075470292,
@@ -68,7 +72,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -6.926382327236688,
       "evaporation": -5.117100003469916,
       "evaporation2": -5.117100003469916,
-      "simpol": -6.784539846210716
+      "evaporation3": -5.913971467304489,
+      "simpol": -6.784539846210716,
+      "simpol2": -11.148406196584896
     },
     "liquid_density": {
       "girolami": 1.1878643636363637,
@@ -95,7 +101,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -3.824756257110004,
       "evaporation": -3.7365124809764523,
       "evaporation2": -3.7365124809764523,
-      "simpol": -3.6255588497558806
+      "evaporation3": -3.7365124809764523,
+      "simpol": -3.6255588497558806,
+      "simpol2": -3.6255588497558806
     },
     "liquid_density": {
       "girolami": 1.1710049999999999,
@@ -122,7 +130,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -2.6647921480875594,
       "evaporation": -2.870691215908982,
       "evaporation2": -2.870691215908982,
-      "simpol": -3.3684773274453894
+      "evaporation3": -2.870691215908982,
+      "simpol": -3.3684773274453894,
+      "simpol2": -7.732343677819566
     },
     "liquid_density": {
       "girolami": 1.3543584000000002,
@@ -149,7 +159,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -7.158797104151933,
       "evaporation": -5.735110652155217,
       "evaporation2": -5.735110652155217,
-      "simpol": -6.784539846210716
+      "evaporation3": -6.531982115989791,
+      "simpol": -6.784539846210716,
+      "simpol2": -6.784539846210716
     },
     "liquid_density": {
       "girolami": 1.0179472727272727,
@@ -176,7 +188,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -7.973178424621137,
       "evaporation": -6.507958580374539,
       "evaporation2": -6.507958580374539,
-      "simpol": -7.064130840290016
+      "evaporation3": -7.404438977188437,
+      "simpol": -7.064130840290016,
+      "simpol2": -7.064130840290016
     },
     "liquid_density": {
       "girolami": 1.1005740909090909,
@@ -203,7 +217,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -8.16427668487244,
       "evaporation": -6.770796228022778,
       "evaporation2": -6.770796228022778,
-      "simpol": -7.064130840290016
+      "evaporation3": -7.667276624836676,
+      "simpol": -7.064130840290016,
+      "simpol2": -7.064130840290016
     },
     "liquid_density": {
       "girolami": 1.1005740909090909,
@@ -230,10 +246,12 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -4.721329445225926,
       "evaporation": -3.092209544717452,
       "evaporation2": -3.092209544717452,
-      "simpol": -4.625116142792438
+      "evaporation3": -3.988689941531348,
+      "simpol": -4.625116142792438,
+      "simpol2": -8.988982493166613
     },
     "liquid_density": {
-      "girolami": 1.1528346938775509,
+      "girolami": 1.1084948979591835,
       "schroeder_cp_nannoolal": 1.0739284150474857,
       "schroeder_cp_joback": 1.089076207968761,
       "le_bas_cp_nannoolal": 1.0923710430469802,
@@ -257,7 +275,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -7.468541748411148,
       "evaporation": -5.7374906256133915,
       "evaporation2": -5.7374906256133915,
-      "simpol": -6.617427237646645
+      "evaporation3": -6.534362089447968,
+      "simpol": -6.617427237646645,
+      "simpol2": -6.617427237646645
     },
     "liquid_density": {
       "girolami": 1.0786285714285713,
@@ -284,7 +304,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -3.1754190608630504,
       "evaporation": -3.734132507518276,
       "evaporation2": -3.734132507518276,
-      "simpol": -3.792671458319954
+      "evaporation3": -3.734132507518276,
+      "simpol": -3.792671458319954,
+      "simpol2": -8.15653780869413
     },
     "liquid_density": {
       "girolami": 1.2836358620689654,
@@ -311,7 +333,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -5.25680031840813,
       "evaporation": -5.28517992261158,
       "evaporation2": -5.28517992261158,
-      "simpol": -4.898141242379574
+      "evaporation3": -5.28517992261158,
+      "simpol": -4.898141242379574,
+      "simpol2": -4.898141242379574
     },
     "liquid_density": {
       "girolami": 1.0298399999999999,
@@ -338,7 +362,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -10.030953181940244,
       "evaporation": -8.667736660806035,
       "evaporation2": -8.667736660806035,
-      "simpol": -8.799360412833735
+      "evaporation3": -9.464608124640609,
+      "simpol": -8.799360412833735,
+      "simpol2": -8.799360412833735
     },
     "liquid_density": {
       "girolami": 1.1241395454545453,
@@ -365,7 +391,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -3.1095112079173273,
       "evaporation": -3.6148249995903603,
       "evaporation2": -3.6148249995903603,
-      "simpol": -3.3684773274453894
+      "evaporation3": -3.6148249995903603,
+      "simpol": -3.3684773274453894,
+      "simpol2": -3.3684773274453894
     },
     "liquid_density": {
       "girolami": 1.0640228571428572,
@@ -392,7 +420,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -1.5642211045914605,
       "evaporation": -1.2539353883902549,
       "evaporation2": -1.2539353883902549,
-      "simpol": -2.0349324140074305
+      "evaporation3": -1.2539353883902549,
+      "simpol": -2.0349324140074305,
+      "simpol2": -6.398798764381605
     },
     "liquid_density": {
       "girolami": 1.0867574193548388,
@@ -419,7 +449,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -6.558222412542513,
       "evaporation": -6.036386336778006,
       "evaporation2": -6.036386336778006,
-      "simpol": -6.82299289525617
+      "evaporation3": -6.036386336778006,
+      "simpol": -6.82299289525617,
+      "simpol2": -11.186859245630348
     },
     "liquid_density": {
       "girolami": 1.3277266666666667,
@@ -446,10 +478,12 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -4.584748588614393,
       "evaporation": -2.3206689976450914,
       "evaporation2": -2.3206689976450914,
-      "simpol": -4.625116142792438
+      "evaporation3": -3.217149394458988,
+      "simpol": -4.625116142792438,
+      "simpol2": -8.988982493166613
     },
     "liquid_density": {
-      "girolami": 1.1528346938775509,
+      "girolami": 1.1084948979591835,
       "schroeder_cp_nannoolal": 1.0544001783216852,
       "schroeder_cp_joback": 1.0658904914436529,
       "le_bas_cp_nannoolal": 1.0725074469058093,
@@ -473,7 +507,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -9.689352430302684,
       "evaporation": -7.330218602749036,
       "evaporation2": -7.330218602749036,
-      "simpol": -8.966473021397803
+      "evaporation3": -8.127090066583609,
+      "simpol": -8.966473021397803,
+      "simpol2": -8.966473021397803
     },
     "liquid_density": {
       "girolami": 1.0641178260869566,
@@ -500,7 +536,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -3.576293817254324,
       "evaporation": -2.4055958258218624,
       "evaporation2": -2.4055958258218624,
-      "simpol": -4.216865589194519
+      "evaporation3": -2.4055958258218624,
+      "simpol": -4.216865589194519,
+      "simpol2": -8.580731939568697
     },
     "liquid_density": {
       "girolami": 1.230058181818182,
@@ -527,10 +565,12 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -5.417462839510126,
       "evaporation": -3.8451677765507215,
       "evaporation2": -3.8451677765507215,
-      "simpol": -4.882197665102932
+      "evaporation3": -4.741648173364619,
+      "simpol": -4.882197665102932,
+      "simpol2": -9.246064015477108
     },
     "liquid_density": {
-      "girolami": 1.1891890196078432,
+      "girolami": 1.1434509803921569,
       "schroeder_cp_nannoolal": 1.151251294192203,
       "schroeder_cp_joback": 1.1548076743251845,
       "le_bas_cp_nannoolal": 1.1684341493294002,
@@ -554,7 +594,9 @@
       "myrdal_yalkowsky_bp_joback_and_reid": -10.008129974767813,
       "evaporation": -9.803014186075345,
       "evaporation2": -9.803014186075345,
-      "simpol": -8.837813461879186
+      "evaporation3": -9.803014186075345,
+      "simpol": -8.837813461879186,
+      "simpol2": -8.837813461879186
     },
     "liquid_density": {
       "girolami": 1.2825335714285715,

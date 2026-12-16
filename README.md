@@ -262,8 +262,10 @@ All functions return **log₁₀(P / atm)**. `T` is temperature in K.
 | `nannoolal(mol, T, bp)` | Nannoolal *et al.* (2008) | Yes |
 | `myrdal_and_yalkowsky(mol, T, bp)` | Myrdal & Yalkowsky (1997) | Yes |
 | `evaporation(mol, T)` | EVAPORATION (Compernolle *et al.*, 2011) | No |
-| `evaporation2(mol, T)` | EVAPORATION parameter set 2 (revised alcohol terms; the default in the app and API) | No |
+| `evaporation2(mol, T)` | EVAPORATION parameter set 2 (revised alcohol terms) | No |
+| `evaporation3(mol, T)` | EVAPORATION parameter set 3 (multiple revised terms; the default in the app and API) | No |
 | `simpol(mol, T)` | SIMPOL.1 (Pankow & Asher, 2008) | No |
+| `simpol2(mol, T)` | SIMPOL.1 parameter set 2 (multiple revised terms; the default in the app and API) | No |
 
 ### Critical properties — `aerosysprop.methods.critical_properties`
 
@@ -364,8 +366,8 @@ registered SMARTS method:
 from aerosysprop.fingerprints import smarts_hits, available_methods
 
 available_methods()
-# ['aiomfac', 'aiomfac_hctail', 'aiomfac_ions', 'simpol', 'nannoolal_primary',
-#  'nannoolal_secondary', 'evaporation', 'evaporation2', 'stein_and_brown',
+# ['aiomfac', 'aiomfac_hctail', 'aiomfac_ions', 'simpol', 'simpol2', 'nannoolal_primary',
+#  'nannoolal_secondary', 'evaporation', 'evaporation2', 'evaporation3', 'stein_and_brown',
 #  'girolami', 'le_bas', 'schroeder', 'composition', 'moller', 'fp4', 'maccs']
 
 df = smarts_hits(
@@ -397,7 +399,7 @@ conda activate AeroSysProp
 pytest aerosysprop/tests/test_properties.py -v
 ```
 
-Expected output: **399 passed**.
+Expected output: **441 passed**.
 
 ### IO loader tests
 
@@ -525,7 +527,7 @@ be confused. The sets give the same value for most molecules; on the MCM
 they differ for 91 of 5,809 species: 78 enols, by about 0.9 log units,
 and 13 alpha-hydroxy acids, by about 0.25 log units (see
 `METHODS_GOVERNANCE.md`; the second looks like an unintended side effect).
-From Python, pass `parameter_sets={'vp_evaporation': [1, 2]}` to
+From Python, pass `parameter_sets={'vp_evaporation': [1, 2, 3]}` to
 `run_all`; through the agent API, request `"vp_evaporation@1"`. The old
 method ID `vp_evaporation2` still works as an alias for set 2 but is
 deprecated. Session databases saved before this change hold columns

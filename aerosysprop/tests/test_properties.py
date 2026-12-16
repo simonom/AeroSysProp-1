@@ -124,11 +124,20 @@ def test_vp_evaporation2(smiles):
     expected = _FIXTURES[smiles]['vapour_pressure']['evaporation2']
     assert vapour_pressures.evaporation2(_mol(smiles), TEMPERATURE) == _approx(expected)
 
+@pytest.mark.parametrize('smiles', _SMILES)
+def test_vp_evaporation3(smiles):
+    expected = _FIXTURES[smiles]['vapour_pressure']['evaporation3']
+    assert vapour_pressures.evaporation3(_mol(smiles), TEMPERATURE) == _approx(expected)
 
 @pytest.mark.parametrize('smiles', _SMILES)
 def test_vp_simpol(smiles):
     expected = _FIXTURES[smiles]['vapour_pressure']['simpol']
     assert vapour_pressures.simpol(_mol(smiles), TEMPERATURE) == _approx(expected)
+
+@pytest.mark.parametrize('smiles', _SMILES)
+def test_vp_simpol2(smiles):
+    expected = _FIXTURES[smiles]['vapour_pressure']['simpol2']
+    assert vapour_pressures.simpol2(_mol(smiles), TEMPERATURE) == _approx(expected)
 
 
 # ---------------------------------------------------------------------------

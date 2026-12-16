@@ -26,6 +26,8 @@ Usually a new parameter set replaces the old one as the default, and the old one
 
 **Decision (2026-09):** `vp_evaporation2` has become parameter set 2 of `vp_evaporation` and is the default, because it matches the published method. `vp_evaporation2` is kept as a deprecated alias for `vp_evaporation@2`. On the MCM the two sets differ for 91 of 5,809 species: 78 enols, by about 0.9 log units (the intended change), and 13 alpha-hydroxy carboxylic acids such as glycolic acid, by about 0.25 log units. The second group looks unintended: widening diol pattern 1902 to `[CX4,CX3]` for enols also matches the carboxylic acid carbon, so set 2 adds a diol correction to these acids. This is recorded in the method card for the core team to decide; `aerosysprop/tests/test_evaporation_sets.py` freezes the current behaviour of both sets on all 91.
 
+**Decision (2026-12)** 'vp_evaporation3' has become parameter set 3 of 'vp_evaporation' and is the default, because it matches the published method. 'vp_simpol2' has become parameter set 2 of 'vp_simpol' and is the default, because it matches the published method.
+
 ## Method cards
 
 Each method has a card in `aerosysprop/methods/cards/<method_id>.yaml` recording:

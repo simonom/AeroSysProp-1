@@ -5,7 +5,7 @@ message: >-
   THIRD_PARTY.md and in each method card).
 title: AeroSysProp
 type: software
-version: 1.0.0
+version: 1.1.0
 date-released: 2026-11-06
 doi: 10.5281/zenodo.24013620
 license: GPL-3.0-or-later

@@ -130,3 +130,13 @@ are relative to UManSysProp.
 - Two legacy test files use exact floating point comparisons that can
   fail in the last digit on some platforms. They run in CI but do not
   block it.
+
+## [1.1.0] (released)
+
+### Vapour pressure estimation methods
+
+EVAPORATION and SIMPOL were updated, with SMARTS changed for multiple
+terms in each, as detailed in groups.py and method cards, also, for
+EVAPORATION only, a group coefficient was changed as described in 
+groups.py and method cards. New parameter sets are called evaporation3
+and simpol2.

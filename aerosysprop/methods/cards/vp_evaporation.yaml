@@ -37,7 +37,6 @@ parameter_sets:
   origin: As inherited from UManSysProp / current AeroSysProp; first recorded version. Its SMARTS include
     a vinyl alcohol (enol) term following MCM usage, which differs from the published method.
 - version: 2
-  default: true
   label: 'Set 2: revised alcohol terms, matching the published method'
   files:
     data/evaporation2.smarts: de48fa142287e647910b39455669e4f3aae108d2b2c80532705b6d0cf8933739
@@ -48,12 +47,32 @@ parameter_sets:
     change: Enol term restricted and a new enol pattern (805) added, and the diol pattern (1902) widened
       to CX3, so enols are treated as alkyl alcohols to match the published EVAPORATION. Coefficients
       identical to set 1.
+- version: 3
+  default: true
+  label: 'Set 3: multiple revised terms, matching the published method'
+  files:
+      data/evaporation3.smarts: a322091e088461d948c7d2bea6677726d27ec050aa2411a2bde0300265db82de
+      data/evaporation3.data: 64aa6faff0049976495c8694504d3856d53a2a81aadbb8021d8dc31ec8c8534c
+  origin:
+      date: 2026-12
+      author: Simon O'Meara and Freya Stanley
+      change: Multiple terms changed, namely Number of carbons and "in-chain" oxygen atoms in the compound, 
+        Topological index, Nitrate groups, Number of ester groups, Number of PAN groups, alcohols, 
+        groups within (or attached to) a ring, alkenoic alcohol, Ketone/aldehyde next to (i.e. O=C-C=O), 
+        Ketone/aldehyde beta to (i.e. O=C-CX4-C=O), Identify features in which an aldehyde or ketone 
+        group is next to a C atom bearing a non-CL group, Identify all features in which an alcohol is 
+        next to a functional group, Identify all features in which an acid group is next to a C atom 
+        bearing, a CL group (aldehyde, ketone, ester, and PAN). See groups.py for more details. Also
+        group coefficient for the group Identify all features in which an acid group is next to a C atom bearing
+        a CL group (aldehyde, ketone, ester, and PAN) was updated as the b coefficient in 
+        evaporation2.data was set to 1817.60 but this
+        has been corrected to 1817.69 in evaporation3.data
 history:
 - date: 2026-09
-  change: The former method ID vp_evaporation2 merged into this card as parameter set 2 (now the default).
+  change: The former method ID vp_evaporation2 merged into this card as parameter set 2.
     vp_evaporation2 is still accepted as a deprecated alias for vp_evaporation@2.
 implementation_notes:
-- Set 2 is the default because it matches the published method. Set 1 is kept so earlier results can be
+- Set 3 is the default because it matches the published method. Set 1 and 2 are kept so earlier results can be
   reproduced.
 group_interpretation:
 - Set 2 widens diol pattern 1902 to [CX4]([OX2;H1])[CX4,CX3]([OX2;H1]) so an enol OH next to an alcohol counts
@@ -61,7 +80,7 @@ group_interpretation:
   e.g. glycolic acid) receive a diol correction in set 2 (group 19 count +2, about +0.25 log10 atm). This looks
   unintended. Needs a core team decision; a fix would be parameter set 3.
 known_limitations:
-- Nitro groups and several nitrogen functionalities are not covered (reported as UNMATCHED_ATOMS).
+- Nitro groups (e.g. [#6][NX3+](=O)[O-]) are not covered by the original EVAPORATION method of Compernolle et al. 2011
 validation:
   reference_outputs: tests/fixtures.json (values frozen from the current implementation)
   group_count_tests: null
@@ -73,3 +92,5 @@ review:
   approved_by: []
   approved_on: null
   note: Drafted from the code and README; every field needs checking by the core team.
+    a vinyl alcohol (enol) term following MCM usage, which differs from the published method.
+    Also needs updating once DOI for O'Meara et al. study is available.

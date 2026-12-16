@@ -77,7 +77,9 @@ def _compute(mol):
             'myrdal_yalkowsky_bp_joback_and_reid': _safe(vapour_pressures.myrdal_and_yalkowsky(mol, TEMPERATURE, bp_joback)),
             'evaporation':  _safe(vapour_pressures.evaporation(mol, TEMPERATURE)),
             'evaporation2': _safe(vapour_pressures.evaporation2(mol, TEMPERATURE)),
+            'evaporation3': _safe(vapour_pressures.evaporation3(mol, TEMPERATURE)),
             'simpol':       _safe(vapour_pressures.simpol(mol, TEMPERATURE)),
+            'simpol2':       _safe(vapour_pressures.simpol2(mol, TEMPERATURE)),
         },
         'liquid_density': {
             'girolami':               _safe(liquid_densities.girolami(mol)),

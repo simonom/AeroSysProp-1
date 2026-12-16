@@ -27,12 +27,39 @@ parameter_set:
     data/SIMPOL.data: b8a92e2c85fd7cc803654016e059f6b00e6e7ba4d87b2215edbbab23682e1b33
   origin: As inherited from UManSysProp / current AeroSysProp; first recorded version.
 history: []
+
+
+version: 2
+default: true
+label: Several terms updated from simpol implementation
+files:
+  data/SIMPOL2.smarts
+  data/SIMPOL2.data
+origin:
+    date: 2026-12
+    author: Simon O'Meara and Freya Stanley
+    change: Updated the following terms for consistency with published method,  
+      number of carbon atoms on the acid-side of the amide, Aromatic ring present, 
+      Aliphatic ring present, total number of hydroxyl groups not attached to 
+      aromatic carbon, total number of aldehyde groups present, total number of 
+      carboxylic acid groups present, total number of ester groups present UNLESS 
+      there is a nitro group bonded to the acid side carbon chain of the ester, 
+      total number of ether groups, total number of ether groups not covered by 
+      result['12'] or result['13'], total number of primary amine groups where C 
+      bonded to N is not aromatic, total number of secondary amine groups where 
+      both C bonded to N are not aromatic, total number of primary amide groups 
+      present, total number of peroxyacyl nitrate groups present, total number of 
+      aromatic hydroxyls when a nitro group is bonded to an aromatic ring, total 
+      number of nitroester groups present
+history: []
 implementation_notes:
-- SIMPOL defines groups in words; the SMARTS are this project's encoding of them. Status to confirm once
+- Set 2 is the default because it matches the published method. Set 1 is kept so earlier results can be
+  reproduced. SIMPOL defines groups in words; the SMARTS are this project's encoding of them. Status to confirm once
   the encoding has been checked against the paper's worked examples.
-group_interpretation: []
+group_interpretation: 
+- Detailed in simpol2 section of groups.py
 known_limitations:
-- Nitro groups are not covered by the SMARTS set (reported as UNMATCHED_ATOMS).
+-
 validation:
   reference_outputs: tests/fixtures.json (values frozen from the current implementation)
   group_count_tests: null
@@ -41,4 +68,4 @@ review:
   state: draft
   approved_by: []
   approved_on: null
-  note: Drafted from the code and README; every field needs checking by the core team.
+  note: Update once O'Meara et al. paper published with DOI to reference
